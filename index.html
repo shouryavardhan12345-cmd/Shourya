@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelCost Explorer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            box-sizing: border-box;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .card-hover {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        .search-animation {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gray-50">
+    <!-- Header -->
+    <header class="gradient-bg text-white py-8">
+        <div class="container mx-auto px-4">
+            <h1 class="text-4xl font-bold text-center mb-2">🌍 TravelCost Explorer</h1>
+            <p class="text-center text-lg opacity-90">Discover living costs, travel expenses, and best hotels worldwide</p>
+        </div>
+    </header>
+
+    <!-- Search Section -->
+    <section class="py-12 bg-white">
+        <div class="container mx-auto px-4 max-w-4xl">
+            <div class="bg-white rounded-2xl shadow-xl p-8 border">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-6 text-center">Search Your Destination</h2>
+                <form id="searchForm" class="space-y-4">
+                    <div class="flex flex-col md:flex-row gap-4">
+                        <div class="flex-1">
+                            <input 
+                                type="text" 
+                                id="destination" 
+                                placeholder="Enter city or country (e.g., Tokyo, Japan)"
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg"
+                                required
+                            >
+                        </div>
+                        <div class="md:w-48">
+                            <select id="fromLocation" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-lg">
+                                <option value="">From (optional)</option>
+                                <option value="New York, USA">New York, USA</option>
+                                <option value="London, UK">London, UK</option>
+                                <option value="Paris, France">Paris, France</option>
+                                <option value="Sydney, Australia">Sydney, Australia</option>
+                                <option value="Dubai, UAE">Dubai, UAE</option>
+                            </select>
+                        </div>
+                        <button 
+                            type="submit" 
+                            class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-semibold transition-colors duration-200 flex items-center justify-center gap-2"
+                        >
+                            🔍 Search
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Results Section -->
+    <section id="resultsSection" class="py-12 hidden">
+        <div class="container mx-auto px-4 max-w-6xl">
+            <div id="destinationHeader" class="text-center mb-12">
+                <h2 id="destinationTitle" class="text-3xl font-bold text-gray-800 mb-2"></h2>
+                <p class="text-gray-600">Complete travel and living cost breakdown</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Cost of Living Card -->
+                <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+                    <div class="flex items-center mb-4">
+                        <div class="bg-green-100 p-3 rounded-full mr-4">
+                            <span class="text-2xl">💰</span>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-800">Cost of Living</h3>
+                    </div>
+                    <div id="costOfLiving" class="space-y-3">
+                        <!-- Dynamic content will be inserted here -->
+                    </div>
+                </div>
+
+                <!-- Travel Costs Card -->
+                <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+                    <div class="flex items-center mb-4">
+                        <div class="bg-blue-100 p-3 rounded-full mr-4">
+                            <span class="text-2xl">✈️</span>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-800">Travel Costs</h3>
+                    </div>
+                    <div id="travelCosts" class="space-y-3">
+                        <!-- Dynamic content will be inserted here -->
+                    </div>
+                </div>
+
+                <!-- Best Hotels Card -->
+                <div class="bg-white rounded-xl shadow-lg p-6 card-hover md:col-span-2 lg:col-span-1">
+                    <div class="flex items-center mb-4">
+                        <div class="bg-purple-100 p-3 rounded-full mr-4">
+                            <span class="text-2xl">🏨</span>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-800">Top Hotels</h3>
+                    </div>
+                    <div id="topHotels" class="space-y-4">
+                        <!-- Dynamic content will be inserted here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Additional Info Section -->
+            <div class="mt-12 grid md:grid-cols-2 gap-8">
+                <!-- Local Transportation -->
+                <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+                    <div class="flex items-center mb-4">
+                        <div class="bg-yellow-100 p-3 rounded-full mr-4">
+                            <span class="text-2xl">🚌</span>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-800">Local Transportation</h3>
+                    </div>
+                    <div id="transportation" class="space-y-3">
+                        <!-- Dynamic content will be inserted here -->
+                    </div>
+                </div>
+
+                <!-- Food & Dining -->
+                <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+                    <div class="flex items-center mb-4">
+                        <div class="bg-red-100 p-3 rounded-full mr-4">
+                            <span class="text-2xl">🍽️</span>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-800">Food & Dining</h3>
+                    </div>
+                    <div id="foodDining" class="space-y-3">
+                        <!-- Dynamic content will be inserted here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Loading Animation -->
+    <div id="loadingSection" class="py-12 text-center hidden">
+        <div class="search-animation">
+            <span class="text-4xl">🔍</span>
+            <p class="text-xl text-gray-600 mt-4">Searching for the best information...</p>
+        </div>
+    </div>
+
+    <script>
+        // Sample data for different destinations
+        const destinationData = {
+            'tokyo': {
+                name: 'Tokyo, Japan',
+                costOfLiving: {
+                    'Monthly Rent (1BR)': '$1,200 - $2,000',
+                    'Monthly Utilities': '$150 - $200',
+                    'Groceries (Monthly)': '$300 - $400',
+                    'Internet': '$40 - $60',
+                    'Overall Cost Index': 'High (85/100)'
+                },
+                travelCosts: {
+                    'Flight from NYC': '$800 - $1,500',
+                    'Flight from London': '$600 - $1,200',
+                    'Airport Transfer': '$25 - $60',
+                    'Visa Requirements': 'Tourist visa free (90 days)',
+                    'Best Time to Visit': 'March-May, Sept-Nov'
+                },
+                hotels: [
+                    { name: 'Park Hyatt Tokyo', price: '$400-600/night', rating: '⭐⭐⭐⭐⭐' },
+                    { name: 'Shibuya Excel Hotel', price: '$150-250/night', rating: '⭐⭐⭐⭐' },
+                    { name: 'Capsule Hotel Anshin', price: '$30-50/night', rating: '⭐⭐⭐' }
+                ],
+                transportation: {
+                    'Metro Day Pass': '$8',
+                    'Taxi (per km)': '$3-4',
+                    'JR Pass (7 days)': '$280',
+                    'Bike Rental': '$10/day'
+                },
+                food: {
+                    'Street Food': '$3-8',
+                    'Mid-range Restaurant': '$15-30',
+                    'Fine Dining': '$80-150',
+                    'Coffee': '$3-5'
+                }
+            },
+            'paris': {
+                name: 'Paris, France',
+                costOfLiving: {
+                    'Monthly Rent (1BR)': '$1,000 - $1,800',
+                    'Monthly Utilities': '$120 - $180',
+                    'Groceries (Monthly)': '$250 - $350',
+                    'Internet': '$30 - $50',
+                    'Overall Cost Index': 'High (80/100)'
+                },
+                travelCosts: {
+                    'Flight from NYC': '$400 - $900',
+                    'Flight from London': '$100 - $300',
+                    'Airport Transfer': '$15 - $35',
+                    'Visa Requirements': 'EU citizens free, others check',
+                    'Best Time to Visit': 'April-June, Sept-Oct'
+                },
+                hotels: [
+                    { name: 'The Ritz Paris', price: '$800-1200/night', rating: '⭐⭐⭐⭐⭐' },
+                    { name: 'Hotel des Grands Boulevards', price: '$200-350/night', rating: '⭐⭐⭐⭐' },
+                    { name: 'Generator Paris', price: '$40-80/night', rating: '⭐⭐⭐' }
+                ],
+                transportation: {
+                    'Metro Day Pass': '$7.50',
+                    'Taxi (per km)': '$2-3',
+                    'Vélib Bike Share': '$8/day',
+                    'Uber Average': '$15-25'
+                },
+                food: {
+                    'Café & Croissant': '$5-8',
+                    'Bistro Meal': '$20-35',
+                    'Fine Dining': '$100-200',
+                    'Wine (glass)': '$6-12'
+                }
+            },
+            'dubai': {
+                name: 'Dubai, UAE',
+                costOfLiving: {
+                    'Monthly Rent (1BR)': '$800 - $1,500',
+                    'Monthly Utilities': '$80 - $150',
+                    'Groceries (Monthly)': '$200 - $300',
+                    'Internet': '$50 - $80',
+                    'Overall Cost Index': 'Medium-High (70/100)'
+                },
+                travelCosts: {
+                    'Flight from NYC': '$600 - $1,200',
+                    'Flight from London': '$300 - $700',
+                    'Airport Transfer': '$15 - $40',
+                    'Visa Requirements': 'Free on arrival (30 days)',
+                    'Best Time to Visit': 'Nov-March'
+                },
+                hotels: [
+                    { name: 'Burj Al Arab', price: '$1000-2000/night', rating: '⭐⭐⭐⭐⭐' },
+                    { name: 'Atlantis The Palm', price: '$300-600/night', rating: '⭐⭐⭐⭐⭐' },
+                    { name: 'Citymax Hotel Bur Dubai', price: '$60-120/night', rating: '⭐⭐⭐' }
+                ],
+                transportation: {
+                    'Metro Day Pass': '$5',
+                    'Taxi (per km)': '$0.50-1',
+                    'Uber Average': '$8-15',
+                    'Car Rental': '$25/day'
+                },
+                food: {
+                    'Street Food': '$3-6',
+                    'Mall Food Court': '$8-15',
+                    'Fine Dining': '$60-120',
+                    'Shisha Café': '$10-20'
+                }
+            }
+        };
+
+        document.getElementById('searchForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const destination = document.getElementById('destination').value.toLowerCase();
+            const fromLocation = document.getElementById('fromLocation').value;
+            
+            // Show loading
+            document.getElementById('loadingSection').classList.remove('hidden');
+            document.getElementById('resultsSection').classList.add('hidden');
+            
+            // Simulate search delay
+            setTimeout(() => {
+                let data = null;
+                
+                // Simple matching logic
+                if (destination.includes('tokyo') || destination.includes('japan')) {
+                    data = destinationData.tokyo;
+                } else if (destination.includes('paris') || destination.includes('france')) {
+                    data = destinationData.paris;
+                } else if (destination.includes('dubai') || destination.includes('uae')) {
+                    data = destinationData.dubai;
+                } else {
+                    // Generate sample data for other destinations
+                    data = generateSampleData(destination);
+                }
+                
+                displayResults(data, fromLocation);
+                
+                document.getElementById('loadingSection').classList.add('hidden');
+                document.getElementById('resultsSection').classList.remove('hidden');
+                
+                // Scroll to results
+                document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+            }, 2000);
+        });
+
+        function generateSampleData(destination) {
+            const capitalizedDestination = destination.charAt(0).toUpperCase() + destination.slice(1);
+            
+            return {
+                name: capitalizedDestination,
+                costOfLiving: {
+                    'Monthly Rent (1BR)': '$600 - $1,200',
+                    'Monthly Utilities': '$80 - $150',
+                    'Groceries (Monthly)': '$200 - $350',
+                    'Internet': '$25 - $60',
+                    'Overall Cost Index': 'Medium (60/100)'
+                },
+                travelCosts: {
+                    'Flight from NYC': '$500 - $1,000',
+                    'Flight from London': '$300 - $800',
+                    'Airport Transfer': '$10 - $30',
+                    'Visa Requirements': 'Check requirements',
+                    'Best Time to Visit': 'Year-round'
+                },
+                hotels: [
+                    { name: 'Luxury Resort & Spa', price: '$200-400/night', rating: '⭐⭐⭐⭐⭐' },
+                    { name: 'City Center Hotel', price: '$80-150/night', rating: '⭐⭐⭐⭐' },
+                    { name: 'Budget Inn', price: '$25-50/night', rating: '⭐⭐⭐' }
+                ],
+                transportation: {
+                    'Local Bus': '$1-3',
+                    'Taxi (per km)': '$1-2',
+                    'Ride Share': '$5-15',
+                    'Car Rental': '$20/day'
+                },
+                food: {
+                    'Local Street Food': '$2-5',
+                    'Restaurant Meal': '$10-25',
+                    'Fine Dining': '$40-80',
+                    'Coffee/Tea': '$2-4'
+                }
+            };
+        }
+
+        function displayResults(data, fromLocation) {
+            // Update destination title
+            document.getElementById('destinationTitle').textContent = data.name;
+            
+            // Cost of Living
+            const costDiv = document.getElementById('costOfLiving');
+            costDiv.innerHTML = Object.entries(data.costOfLiving)
+                .map(([key, value]) => `
+                    <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                        <span class="text-gray-600">${key}:</span>
+                        <span class="font-semibold text-gray-800">${value}</span>
+                    </div>
+                `).join('');
+            
+            // Travel Costs
+            const travelDiv = document.getElementById('travelCosts');
+            let travelHTML = Object.entries(data.travelCosts)
+                .map(([key, value]) => `
+                    <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                        <span class="text-gray-600">${key}:</span>
+                        <span class="font-semibold text-gray-800">${value}</span>
+                    </div>
+                `).join('');
+            
+            if (fromLocation) {
+                travelHTML = `<div class="bg-blue-50 p-3 rounded-lg mb-3">
+                    <p class="text-sm text-blue-800">✈️ Traveling from: <strong>${fromLocation}</strong></p>
+                </div>` + travelHTML;
+            }
+            
+            travelDiv.innerHTML = travelHTML;
+            
+            // Hotels
+            const hotelsDiv = document.getElementById('topHotels');
+            hotelsDiv.innerHTML = data.hotels
+                .map(hotel => `
+                    <div class="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition-colors">
+                        <h4 class="font-semibold text-gray-800">${hotel.name}</h4>
+                        <p class="text-sm text-gray-600">${hotel.rating}</p>
+                        <p class="text-blue-600 font-semibold">${hotel.price}</p>
+                    </div>
+                `).join('');
+            
+            // Transportation
+            const transportDiv = document.getElementById('transportation');
+            transportDiv.innerHTML = Object.entries(data.transportation)
+                .map(([key, value]) => `
+                    <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                        <span class="text-gray-600">${key}:</span>
+                        <span class="font-semibold text-gray-800">${value}</span>
+                    </div>
+                `).join('');
+            
+            // Food & Dining
+            const foodDiv = document.getElementById('foodDining');
+            foodDiv.innerHTML = Object.entries(data.food)
+                .map(([key, value]) => `
+                    <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                        <span class="text-gray-600">${key}:</span>
+                        <span class="font-semibold text-gray-800">${value}</span>
+                    </div>
+                `).join('');
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98a4691d2130a7ce',t:'MTc1OTc0NTg2NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
